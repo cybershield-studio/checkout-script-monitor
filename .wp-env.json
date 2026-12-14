@@ -1,13 +1,15 @@
 {
   "phpVersion": "8.2",
   "plugins": [
-    ".",
-    "https://downloads.wordpress.org/plugin/woocommerce.zip"
+    "https://downloads.wordpress.org/plugin/woocommerce.zip",
+    "."
   ],
   "config": {
     "WP_DEBUG": true,
     "WP_DEBUG_LOG": true,
     "WP_DEBUG_DISPLAY": false,
-    "SCRIPT_DEBUG": true
+    "SCRIPT_DEBUG": true,
+    "WP_MEMORY_LIMIT": "512M",
+    "WP_MAX_MEMORY_LIMIT": "512M"
   }
 }
