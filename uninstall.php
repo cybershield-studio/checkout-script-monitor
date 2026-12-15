@@ -11,6 +11,7 @@ delete_option( 'cscsm_settings' );
 delete_option( 'cscsm_inventory' );
 delete_option( 'cscsm_baseline' );
 delete_option( 'cscsm_notice_dismissed' );
+delete_option( 'cscsm_companion_dismissed' );
 delete_option( 'cscsm_db_version' );
 
 global $wpdb;

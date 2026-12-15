@@ -2,9 +2,9 @@
 Contributors: dennishwu
 Tags: woocommerce, ecommerce security, pci compliance, checkout, card skimming
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,11 +30,17 @@ Who it is for:
 
 WooCommerce store owners who want to see what runs on their payment page and be told when it changes, and the developers and agencies who support them. The 6.4.3 readout maps directly to the script-inventory requirement (mandatory for SAQ A-EP and D) and gives SAQ A merchants the evidence to make the "not susceptible to scripts" self-attestation from what they can see, not from hope.
 
+Inside view and outside view:
+
+This plugin watches your checkout from inside your store. For the outside view, [Store Health Free](https://cybershieldstudio.com/pricing?utm_source=wordpress.org&utm_medium=plugin-listing&utm_campaign=cscsm) from the same maker checks your store from outside once a week, shows what changed, and emails you a monthly summary. It is optional: there is nothing to install, and this plugin works the same without it.
+
 Privacy: the plugin makes no outbound connections except scanning your own site's pages when you click "Scan my checkout." CSP reports are received and stored on your own WordPress site; the visitor IP address and referrer are dropped and never stored.
 
 == External services ==
 
 This plugin uses no external or third-party services. It sends no data anywhere.
+
+The plugin's admin screens contain a few links to free tools on cybershieldstudio.com. Nothing is sent until you click one. The "Check my store" link includes your store's home page address, so the check starts on your store at once; the other links include only tags that say the click came from this plugin. These are ordinary links that open in a new tab; see the [CyberShield Studio privacy policy](https://cybershieldstudio.com/privacy) for what the site does with a visit.
 
 The only HTTP requests it makes are to your own site's URLs (home, shop, cart, checkout) when you click "Scan my checkout", to read your own pages' HTML. Monitoring reports are posted by your visitors' browsers to a REST endpoint on your own site and stored in your own database.
 
@@ -67,7 +73,11 @@ No. CyberShield Checkout Script Monitor only uses `Content-Security-Policy-Repor
 
 = Why do some scripts not show up? =
 
-The scan reads scripts written into the page HTML. Scripts injected later by other scripts (for example by a tag manager) may not appear. An outside scan that loads the page in a real browser catches those, such as the free [Webpage Security Checker](https://cybershieldstudio.com/tools/page-checker?utm_source=wordpress.org&utm_medium=plugin-listing&utm_campaign=cscsm) from the same maker.
+The scan reads scripts written into the page HTML. Scripts injected later by other scripts (for example by a tag manager) may not appear. An outside scan that loads the page in a real browser catches those, such as the free [Security Settings Checker](https://cybershieldstudio.com/tools/page-checker?utm_source=wordpress.org&utm_medium=plugin-listing&utm_campaign=cscsm) from the same maker.
+
+= Is there an outside check of my whole store? =
+
+Yes. [Check my store](https://cybershieldstudio.com/tools/check-my-store?utm_source=wordpress.org&utm_medium=plugin-listing&utm_campaign=cscsm) is a free check from the same maker. It reads your store from outside the way a visitor does and grades several areas at once, with no account. To keep watching from outside, Store Health Free repeats the check once a week. Both are optional, separate from this plugin, and the plugin never sends them any data.
 
 = Where do my alerts go? =
 
@@ -87,6 +97,13 @@ CyberShield Checkout Script Monitor is built by CyberShield Studio, a founder-le
 The plugin watches your checkout from inside WordPress. For an outside view of the whole store, graded and checked every week, see [Store Health](https://cybershieldstudio.com/?utm_source=wordpress.org&utm_medium=plugin-listing&utm_campaign=cscsm) at [cybershieldstudio.com](https://cybershieldstudio.com/?utm_source=wordpress.org&utm_medium=plugin-listing&utm_campaign=cscsm).
 
 == Changelog ==
+
+= 1.0.2 =
+* The outside-check link now opens Check my store with your store's address filled in, on the notice and on each alert.
+* After setup, one optional, dismissible line about Store Health Free, the outside view that pairs with this plugin.
+* "Why this matters" links to Find My SAQ Type, the Security Settings Checker (for scripts a tag manager adds) and the Website Tracking Checker.
+* Readme: the External services section lists these links and what each one carries.
+* Tested up to WordPress 7.2.
 
 = 1.0.1 =
 * Declares compatibility with WooCommerce High-Performance Order Storage (the plugin never touches orders).

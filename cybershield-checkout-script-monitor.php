@@ -3,7 +3,7 @@
  * Plugin Name:       CyberShield Checkout Script Monitor for WooCommerce
  * Plugin URI:        https://github.com/cybershield-studio/checkout-script-monitor
  * Description:       See every script on your checkout and where you stand on PCI DSS 6.4.3, in plain English. A readiness and visibility tool, not a compliance guarantee.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            CyberShield Studio (Dennis Wu, CISSP, PCIP)
@@ -25,7 +25,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CSCSM_VERSION', '1.0.1' );
+define( 'CSCSM_VERSION', '1.0.2' );
 define( 'CSCSM_FILE', __FILE__ );
 define( 'CSCSM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CSCSM_URL', plugin_dir_url( __FILE__ ) );
@@ -35,6 +35,7 @@ define( 'CSCSM_OPT_SETTINGS', 'cscsm_settings' );
 define( 'CSCSM_OPT_INVENTORY', 'cscsm_inventory' );
 define( 'CSCSM_OPT_BASELINE', 'cscsm_baseline' );
 define( 'CSCSM_OPT_NOTICE', 'cscsm_notice_dismissed' );
+define( 'CSCSM_OPT_COMPANION', 'cscsm_companion_dismissed' );
 define( 'CSCSM_OPT_DB_VERSION', 'cscsm_db_version' );
 define( 'CSCSM_DB_VERSION', '1' );
 

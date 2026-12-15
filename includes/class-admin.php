@@ -194,8 +194,57 @@ class CSCSM_Admin {
 	public function handle_dismiss_notice() {
 		$this->guard();
 		check_admin_referer( 'cscsm_dismiss_notice' );
-		update_option( CSCSM_OPT_NOTICE, 1 );
+		$which = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
+		update_option( 'companion' === $which ? CSCSM_OPT_COMPANION : CSCSM_OPT_NOTICE, 1 );
 		$this->redirect( 'cybershield-checkout-script-monitor', '' );
+	}
+
+	// ------------------------------------------------------ CyberShield links.
+
+	/**
+	 * A link to a free CyberShield Studio page, tagged with where in the plugin
+	 * it was clicked. Nothing is sent until the merchant clicks it.
+	 *
+	 * @param string $path      Site path, for example '/tools/check-my-store'.
+	 * @param string $placement Where the link sits (utm_content).
+	 * @param array  $args      Extra query arguments.
+	 * @return string Escaped URL.
+	 */
+	private function site_url( $path, $placement, $args = array() ) {
+		$args = array_merge(
+			$args,
+			array(
+				'utm_source'   => 'wp-plugin',
+				'utm_medium'   => 'wp-admin',
+				'utm_campaign' => 'cscsm',
+				'utm_content'  => $placement,
+			)
+		);
+		return esc_url( add_query_arg( array_map( 'rawurlencode', $args ), 'https://cybershieldstudio.com' . $path ) );
+	}
+
+	/**
+	 * An anchor that opens a CyberShield Studio page in a new tab.
+	 *
+	 * @param string $path      Site path.
+	 * @param string $placement Where the link sits (utm_content).
+	 * @param string $label     Link text (not escaped yet).
+	 * @param array  $args      Extra query arguments.
+	 * @return string HTML.
+	 */
+	private function site_link( $path, $placement, $label, $args = array() ) {
+		return '<a href="' . $this->site_url( $path, $placement, $args ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $label ) . '</a>';
+	}
+
+	/**
+	 * The Check my store link, with this store's address filled in so the
+	 * check starts at once.
+	 *
+	 * @param string $placement Where the link sits (utm_content).
+	 * @return string HTML.
+	 */
+	private function check_my_store_link( $placement ) {
+		return $this->site_link( '/tools/check-my-store', $placement, __( 'Check my store', 'cybershield-checkout-script-monitor' ), array( 'url' => home_url( '/' ) ) );
 	}
 
 	// --------------------------------------------------------------- Notices.
@@ -224,13 +273,13 @@ class CSCSM_Admin {
 		if ( ! $screen || false === strpos( $screen->id, 'cybershield-checkout-script-monitor' ) ) {
 			return;
 		}
-		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=cscsm_dismiss_notice' ), 'cscsm_dismiss_notice' );
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=cscsm_dismiss_notice&notice=funnel' ), 'cscsm_dismiss_notice' );
 		echo '<div class="notice notice-info"><p>';
 		echo wp_kses_post(
 			sprintf(
-				/* translators: %s: Webpage Security Checker link. */
-				__( 'Want an outside view of your checkout? Run a free scan with the %s.', 'cybershield-checkout-script-monitor' ),
-				'<a href="https://cybershieldstudio.com/tools/page-checker?utm_source=wp-plugin&amp;utm_medium=wp-admin&amp;utm_campaign=cscsm" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Webpage Security Checker', 'cybershield-checkout-script-monitor' ) . '</a>'
+				/* translators: %s: Check my store link. */
+				__( 'Want an outside view of your store? %s is a free check that reads your store the way a visitor does. No account needed.', 'cybershield-checkout-script-monitor' ),
+				$this->check_my_store_link( 'notice' )
 			)
 		);
 		echo ' <a href="' . esc_url( $dismiss ) . '">' . esc_html__( 'Dismiss', 'cybershield-checkout-script-monitor' ) . '</a>';
@@ -261,6 +310,7 @@ class CSCSM_Admin {
 					<strong><?php esc_html_e( 'You are all set.', 'cybershield-checkout-script-monitor' ); ?></strong>
 					<?php esc_html_e( 'Monitoring is on. If a new script appears on your checkout, it will show up under Alerts for you to review.', 'cybershield-checkout-script-monitor' ); ?>
 				</p></div>
+				<?php $this->render_companion(); ?>
 			<?php else : ?>
 				<?php $this->render_setup_card( $snap, $has_scan, $has_trusted, $monitoring, $post_url ); ?>
 			<?php endif; ?>
@@ -268,6 +318,35 @@ class CSCSM_Admin {
 			<?php if ( $has_trusted ) { $this->render_trusted_list( $baseline, $post_url ); } ?>
 			<?php if ( $has_scan ) { $this->render_scripts_table( $snap, $post_url, $baseline ); } ?>
 			<?php $this->render_why(); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * After setup: one dismissible line about Store Health Free, the outside
+	 * view that pairs with this plugin's inside view. Optional by design: the
+	 * plugin works the same without it.
+	 */
+	private function render_companion() {
+		if ( get_option( CSCSM_OPT_COMPANION ) ) {
+			return;
+		}
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=cscsm_dismiss_notice&notice=companion' ), 'cscsm_dismiss_notice' );
+		?>
+		<div class="card" style="max-width:750px;margin:16px 0;padding:2px 20px 12px;">
+			<h2><?php esc_html_e( 'Add the outside view (optional)', 'cybershield-checkout-script-monitor' ); ?></h2>
+			<p style="font-size:14px;">
+				<?php
+				echo wp_kses_post(
+					sprintf(
+						/* translators: %s: Store Health Free link. */
+						__( 'This plugin watches your checkout from inside your store. %s, from the same maker, checks your store from outside once a week, shows what changed, and emails you a monthly summary. There is nothing to install, and this plugin works the same without it.', 'cybershield-checkout-script-monitor' ),
+						$this->site_link( '/pricing', 'companion', __( 'Store Health Free', 'cybershield-checkout-script-monitor' ) )
+					)
+				);
+				?>
+			</p>
+			<p><a href="<?php echo esc_url( $dismiss ); ?>"><?php esc_html_e( 'No thanks, hide this', 'cybershield-checkout-script-monitor' ); ?></a></p>
 		</div>
 		<?php
 	}
@@ -506,8 +585,40 @@ class CSCSM_Admin {
 			<div style="padding:8px 0;color:#3c434a;">
 				<p><?php esc_html_e( 'Attackers who slip a hidden script onto a checkout page can quietly copy your customers\' card details. So knowing exactly what runs on your checkout, and noticing when it changes, is a basic security habit for any online store.', 'cybershield-checkout-script-monitor' ); ?></p>
 				<p><?php esc_html_e( 'It also lines up with a PCI DSS rule (Requirement 6.4.3) that asks merchants to keep a list of the scripts on their payment pages and be able to tell when one changes. This tool helps you do that. It is a readiness and visibility aid; it does not make you PCI compliant, and that decision stays yours.', 'cybershield-checkout-script-monitor' ); ?></p>
+				<p>
+					<?php
+					echo wp_kses_post(
+						sprintf(
+							/* translators: %s: Find My SAQ Type link. */
+							__( 'Not sure which PCI form (SAQ) applies to your store? Answer a few questions with the free %s.', 'cybershield-checkout-script-monitor' ),
+							$this->site_link( '/tools/saq-selector', 'why-saq', __( 'Find My SAQ Type', 'cybershield-checkout-script-monitor' ) )
+						)
+					);
+					?>
+				</p>
 				<p><?php esc_html_e( 'The scan lists scripts across your storefront (home, shop, cart, and checkout) so you get the full picture. Ongoing monitoring then watches your cart and checkout, the pages where customers enter card details, and alerts you to anything new there.', 'cybershield-checkout-script-monitor' ); ?></p>
-				<p><em><?php esc_html_e( 'One limit worth knowing: the scan sees scripts written into the page. Scripts added later by another script (like a tag manager) may not show here, which is one more reason to turn on monitoring.', 'cybershield-checkout-script-monitor' ); ?></em></p>
+				<p><em>
+					<?php
+					echo wp_kses_post(
+						sprintf(
+							/* translators: %s: Security Settings Checker link. */
+							__( 'One limit worth knowing: the scan sees scripts written into the page. Scripts added later by another script (like a tag manager) may not show here, which is one more reason to turn on monitoring. The free %s loads your page from outside and lists those scripts too.', 'cybershield-checkout-script-monitor' ),
+							$this->site_link( '/tools/page-checker', 'why-injected', __( 'Security Settings Checker', 'cybershield-checkout-script-monitor' ) )
+						)
+					);
+					?>
+				</em></p>
+				<p>
+					<?php
+					echo wp_kses_post(
+						sprintf(
+							/* translators: %s: Website Tracking Checker link. */
+							__( 'Some outside scripts, such as advertising and analytics tags, also collect data about your shoppers. To see which ones run before a shopper answers your cookie banner, use the free %s.', 'cybershield-checkout-script-monitor' ),
+							$this->site_link( '/tools/tracking-checker', 'why-tracking', __( 'Website Tracking Checker', 'cybershield-checkout-script-monitor' ) )
+						)
+					);
+					?>
+				</p>
 			</div>
 		</details>
 		<?php
@@ -569,7 +680,17 @@ class CSCSM_Admin {
 								</form>
 								<details style="display:inline-block;margin-left:8px;vertical-align:middle;">
 									<summary style="cursor:pointer;color:#2271b1;font-weight:400;"><?php esc_html_e( 'I do not recognize this', 'cybershield-checkout-script-monitor' ); ?></summary>
-									<div style="padding:6px 0;max-width:440px;color:#3c434a;font-weight:400;"><?php esc_html_e( 'If you did not add this and do not recognize the company, treat it as a red flag. Ask whoever manages your website or plugins to find and remove the script, then scan again. Use the free outside check linked at the top of the page if you want a second opinion.', 'cybershield-checkout-script-monitor' ); ?></div>
+									<div style="padding:6px 0;max-width:440px;color:#3c434a;font-weight:400;">
+											<?php
+											echo wp_kses_post(
+												sprintf(
+													/* translators: %s: Check my store link. */
+													__( 'If you did not add this and do not recognize the company, treat it as a red flag. Ask whoever manages your website or plugins to find and remove the script, then scan again. For a second opinion from outside, run the free %s.', 'cybershield-checkout-script-monitor' ),
+													$this->check_my_store_link( 'alerts' )
+												)
+											);
+											?>
+										</div>
 								</details>
 							</td>
 						</tr>
